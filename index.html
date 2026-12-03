@@ -62,6 +62,14 @@ dialog { max-width: 620px; border: 0; border-radius: 10px; box-shadow: 0 8px 30p
 dialog h2 { margin-top: 0; font-size: 17px; color: var(--acento); }
 dialog p, dialog li { font-size: 13px; }
 dialog button { float: right; }
+header .logos { background: #fff; border-radius: 6px; padding: 4px 10px; display: flex; gap: 12px; align-items: center; }
+header .logos img { height: 30px; width: auto; display: block; }
+.legenda .fonte { font-size: 11px; margin: 0 0 4px; }
+dialog .logos { display: flex; gap: 18px; align-items: center; margin: 4px 0 12px; }
+dialog .logos img { height: 46px; width: auto; }
+dialog h3 { font-size: 14px; color: var(--acento); margin: 14px 0 4px; }
+dialog ul.equipe { padding-left: 18px; margin: 4px 0; }
+dialog .credito { font-size: 12px; color: var(--suave); border-top: 1px solid var(--linha); padding-top: 8px; margin-top: 14px; }
 #abrir-painel { display: none; }
 @media (max-width: 760px) {
   main { grid-template-columns: 1fr; }
@@ -71,6 +79,8 @@ dialog button { float: right; }
   #abrir-painel { display: inline-block; }
   header p { display: none; }
   header h1 { font-size: 14px; }
+  header .logos { padding: 3px 6px; gap: 6px; }
+  header .logos img { height: 22px; }
 }
 </style>
 </head>
@@ -82,6 +92,7 @@ dialog button { float: right; }
     <p>Base cartográfica consolidada – consulta pública · SIRGAS 2000</p>
   </div>
   <div class="esp"></div>
+  <div class="logos"><img src="img/logo_ufcat.png" alt="UFCAT"><img src="img/logo_cenpes.png" alt="CENPES"></div>
   <button id="sobre">Sobre</button>
 </header>
 <main>
@@ -91,6 +102,8 @@ dialog button { float: right; }
 <dialog id="dlg">
   <button onclick="this.closest('dialog').close()">Fechar</button>
   <h2>Sobre este WebGIS</h2>
+  <div class="logos"><img src="img/logo_ufcat.png" alt="Universidade Federal de Catalão (UFCAT)">
+    <img src="img/logo_cenpes.png" alt="Centro de Pesquisa em Engenharia Sustentável (CENPES)"></div>
   <p>Visualizador da base cartográfica consolidada do projeto <em>Diagnóstico Geoecológico e Socioeconômico do
   Município de Araguari (MG)</em>, desenvolvido pela Universidade Federal de Catalão (UFCAT) para a Prefeitura
   Municipal de Araguari.</p>
@@ -103,8 +116,21 @@ dialog button { float: right; }
     <li>Escala de uso: as camadas regionais (geologia, solos, aptidão, geomorfologia) têm escala de origem entre
     1:250.000 e 1:1.000.000 e não substituem levantamentos de detalhe.</li>
   </ul>
-  <p><a href="dicionario_camadas.csv">Dicionário de camadas (CSV)</a>. A base completa (GeoPackage e rasters em
-     resolução original) acompanha o Relatório Final entregue à Prefeitura Municipal de Araguari.</p>
+  <p><a href="dicionario_camadas.csv">Dicionário de camadas e rasters (CSV)</a>, com fonte, grade, descrição e
+     legenda das classes de cada mapa. A base completa – um único GeoPackage com as camadas vetoriais, os rasters em
+     resolução original e o dicionário – acompanha o Relatório Final entregue à Prefeitura Municipal de Araguari.</p>
+  <h3>Equipe do projeto</h3>
+  <ul class="equipe">
+    <li>Prof. Dr. Rafael de Ávila Rodrigues – IGEO/UFCAT – Coordenador e pesquisador</li>
+    <li>Prof. Dr. Idelvone Mendes Ferreira – IGEO/UFCAT – Pesquisador</li>
+    <li>Prof. Dr. Antover Panazzolo Sarmento – FENG/UFCAT – Pesquisador</li>
+    <li>Prof. Dr. Marcos Vinícius Agapito Mendes – FENG/UFCAT – Pesquisador</li>
+    <li>Cleumar Tristão de Aguiar – IGEO/UFCAT – Pesquisador técnico</li>
+    <li>José Leomar Vaz – IGEO/UFCAT – Técnico</li>
+    <li>Discentes: Kennedy Leal de Sousa; Matheus Sousa Neto; Gabriel Alves Fonseca; Isadora Ramos da Silva; Wigor
+      Izaias da Silva Costa; Pedro Vitor Mendes</li>
+  </ul>
+  <p class="credito">Plataforma desenvolvida por Antover Panazzolo Sarmento.</p>
 </dialog>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="dados/config.js"></script>
@@ -120,6 +146,7 @@ dialog button { float: right; }
   const mapa = L.map("mapa", { preferCanvas: true, zoomControl: true });
   mapa.fitBounds(CFG.limites);
   L.control.scale({ imperial: false }).addTo(mapa);
+  mapa.attributionControl.addAttribution("Plataforma desenvolvida por Antover Panazzolo Sarmento");
 
   const bases = {
     // mapas de fundo da Esri: funcionam também com o arquivo aberto do disco (os tiles do OSM exigem Referer)
@@ -397,11 +424,12 @@ dialog button { float: right; }
   // rasters
   const detR = document.createElement("details");
   detR.className = "grupo";
-  detR.innerHTML = "<summary>Mapas matriciais (30 m)</summary>";
+  detR.innerHTML = "<summary>Mapas matriciais</summary>";
   CFG.rasters.forEach(r => {
     const div = document.createElement("div");
     div.className = "camada";
     div.innerHTML = `<label><input type="checkbox"><span>${esc(r.titulo)}</span></label><div class="legenda" hidden>`
+      + (r.fonte ? `<div class="fonte">Fonte: ${esc(r.fonte)} · grade de ${esc(r.grade)}</div>` : "")
       + DICA + r.legenda.map(([n, cor, v]) => `<div class="item" data-k="${v}">${sw(cor, "Polygon")}${esc(n)}</div>`).join("")
       + "</div>";
     const cb = div.querySelector("input"), leg = div.querySelector(".legenda");
